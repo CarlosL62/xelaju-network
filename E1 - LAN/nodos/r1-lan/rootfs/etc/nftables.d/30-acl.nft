@@ -149,7 +149,7 @@ table inet xelaju {
     }
 
     # ---- Desde el perimetro (enlace de salida): lo que llega por E2
-    # Frontera E1/E5 (ADR-0001 y ADR-0002): el firewall del Est. 5 ya filtro
+    # Frontera E1/E5: el firewall del Est. 5 ya filtro
     # todo lo que llega hasta aqui (Internet, VPN, DMZ). R1 NO repite la
     # politica VPN-ADMIN / VPN-USERS: la aplica E5 en su segunda pasada. R1
     # solo protege lo suyo: nadie suplanta una direccion de la LAN, la web de

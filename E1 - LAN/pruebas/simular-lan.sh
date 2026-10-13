@@ -181,14 +181,14 @@ if [ "$MODO" = individual ]; then
     servicio internet http=80 log="$TMP/visitas.txt"
 else
     # Dobles de prueba de los equipos de los companeros. Direcciones y rutas
-    # son las de core/ADDRESSING.yaml (inter_node_links y routing_plan):
+    # son las de tablas/direccionamiento.csv y tablas/rutas.csv:
     #
     #   R1 --84.0/30-- E2 --82.0/30-- E5 --81.0/30-- E3 --(ISP simulado)-- internet
     #                                  |
     #                                  +--83.0/30-- E4 -- clientes VPN y WEB01 (DMZ)
     #
     # Lo unico REAL en este ensayo es R1 (y los switches y ZBX). Los dobles
-    # solo reenvian; E5 ademas filtra con las reglas PROPUESTAS en el ADR-0002
+    # solo reenvian; E5 ademas filtra con las reglas acordadas por el grupo
     # y E3 hace el unico NAT del grupo. No son la configuracion de nadie.
     paso "Vecinos del modo grupal (dobles de prueba): E2 Squid, E5 firewall, E3 Multi-WAN, E4 VPN/DMZ"
     LAN_VLANS="192.168.10.0/24 192.168.20.0/24 192.168.30.0/24 192.168.40.0/24"
@@ -212,14 +212,14 @@ else
     enlace e4 172.16.10.1/24 web01     172.16.10.10/24
     for ns in e2 e5 e3 e4; do en "$ns" sysctl -qw net.ipv4.ip_forward=1; done
 
-    # routing_plan de core/ADDRESSING.yaml, una ruta por prefijo
+    # rutas del grupo (tablas/rutas.csv), una ruta por prefijo
     en e2 ip route replace default via 192.168.82.1
     rutas e2 192.168.84.2 $LAN_VLANS
     en e5 ip route replace default via 192.168.81.1
     rutas e5 192.168.82.2 $LAN_VLANS
     rutas e5 192.168.83.2 $VPN $DMZ
-    # (fuera del routing_plan actual) E5 necesita llegar al enlace E1-E2 para
-    # devolver lo que origina el propio R1 con 192.168.84.2: propuesto en el PR de core/
+    # E5 necesita llegar al enlace E1-E2 para devolver lo que origina el
+    # propio R1 con 192.168.84.2
     rutas e5 192.168.82.2 192.168.84.0/30
     en e4 ip route replace default via 192.168.83.1
     rutas e3 192.168.81.2 $LAN_VLANS $VPN $DMZ 192.168.82.0/30 192.168.83.0/30 192.168.84.0/30
@@ -244,8 +244,8 @@ table inet doble_e3 {
 }
 EOF
 
-    # E5: politica por omision drop y las reglas PROPUESTAS en el ADR-0002
-    # (seccion "Proposals for Review"). La lista de servicios de la VLAN 30
+    # E5: politica por omision drop y las reglas acordadas por el grupo.
+    # La lista de servicios de la VLAN 30
     # para VPN-USERS y el permiso de monitoreo son lo que E1 pide a E5.
     en e5 nft -f - <<EOF
 define LAN_VLANS = { 192.168.10.0/24, 192.168.20.0/24, 192.168.30.0/24, 192.168.40.0/24 }
@@ -253,7 +253,7 @@ table inet doble_e5 {
     chain reenvio {
         type filter hook forward priority filter; policy drop;
         ct state vmap { established : accept, related : accept, invalid : drop }
-        # LAN -> Internet y LAN -> WEB01 de la DMZ (camino largo, ADR-0001)
+        # LAN -> Internet y LAN -> WEB01 de la DMZ (camino largo)
         iifname "a-e2" ip saddr \$LAN_VLANS oifname "a-e3" accept
         iifname "a-e2" ip saddr \$LAN_VLANS ip daddr 172.16.10.10 tcp dport 8081 accept
         # Segunda pasada de la VPN: trafico ya descifrado que llega desde E4
@@ -366,7 +366,7 @@ else
     comprobar "Sin E5, R1 abre TCP 10051 de Zabbix a los enlaces de transito (agente de E4)" llega e4 tcp 192.168.30.10 10051
     comprobar "Sin E5, R1 no abre TCP 10051 de Zabbix a la DMZ (WEB01)" no_llega web01 tcp 192.168.30.10 10051
     comprobar "Sin E5, esos intentos los nego la regla final de R1 (PERIMETRO->LAN)" cuenta 'PERIMETRO->LAN'
-    comprobar "Frontera E1/E5: sin E5, VPN-USERS llegaria a ADMIN (R1 no repite la politica VPN: es de E5, ADR-0002)" llega vpn-users ping 192.168.10.50
+    comprobar "Frontera E1/E5: sin E5, VPN-USERS llegaria a ADMIN (R1 no repite la politica VPN: es de E5)" llega vpn-users ping 192.168.10.50
 fi
 comprobar "Poda: la VLAN 30 no existe en la troncal de SW-ACC01" bash -c "! ip netns exec sw-acc01 bridge vlan show dev p0 | grep -qw 30"
 comprobar "Sin VLAN 1: ningun puerto de SW-CORE01 tiene la VLAN 1" bash -c "! ip netns exec sw-core01 bridge vlan show | awk 'NR>1 {print \$NF==\"\" ? \$1 : \$0}' | grep -qw 1"

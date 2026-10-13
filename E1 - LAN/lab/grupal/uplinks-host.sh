@@ -4,7 +4,7 @@
 # (Est. 2) en la parte grupal. Se ejecuta en el HOST y necesita root.
 #
 # R1-LAN tiene un solo enlace con el resto del grupo: up-squid, el /30
-# 192.168.84.0/30 de core/ADDRESSING.yaml (link_e1_e2). Este script crea:
+# 192.168.84.0/30 de tablas/direccionamiento.csv (enlace E1-E2). Este script crea:
 #   - una interfaz TAP (tap-r1-squid): el extremo "del host" de la tarjeta de
 #     la VM. lab.sh la usa sola si existe al arrancar R1.
 #   - un bridge (br-xj-squid) que une ese TAP con el medio fisico.

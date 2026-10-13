@@ -1,6 +1,6 @@
 #!/bin/bash
 # Instalacion automatica del proxy Squid transparente (Debian)
-# Alineado con plan de direccionamiento core/ADDRESSING.yaml (PR #4)
+# Alineado con plan de direccionamiento tablas/direccionamiento.csv
 set -e
 
 echo "[1/6] Instalando Squid y Flask..."

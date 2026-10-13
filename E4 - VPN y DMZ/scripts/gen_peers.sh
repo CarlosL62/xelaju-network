@@ -20,7 +20,7 @@
 #   gen_peers.sh --qr <peer> --png  igual, pero como archivo de imagen en el directorio de
 #                                   llaves (también contiene la llave privada: bórrelo después)
 #   gen_peers.sh --print-docs       tabla markdown + bloques de peers (solo llaves públicas)
-#                                   para actualizar el README y server.conf.example
+#                                   para actualizar server.conf.example
 # Opciones: --regen  llaves nuevas aunque existan | --keys-dir DIR | --endpoint H:P | --png
 #           --suffix NOMBRE  escribe <peer>-NOMBRE.conf en lugar de <peer>.conf, con las mismas
 #                            llaves y otro endpoint (p. ej. --suffix isp2 para un segundo ISP).

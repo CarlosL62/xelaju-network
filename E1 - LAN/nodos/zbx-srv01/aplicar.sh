@@ -6,8 +6,7 @@
 # datos, esquema, configuracion del servidor y de la interfaz web (sin pasar
 # por el asistente web). La web queda restringida a la VLAN ADMIN en 3 capas.
 # El monitoreo (grupos, autorregistro, equipos, items y dashboards) lo arma al
-# final monitoreo.py por la API; docs/03-zabbix.md explica como se haria lo
-# mismo desde la web.
+# final monitoreo.py por la API.
 #
 # Necesita salida a Internet: R1-LAN en modo individual y SW-CORE01 listos.
 # Uso, dentro de la VM:   sudo /mnt/proyecto/nodos/zbx-srv01/aplicar.sh
@@ -202,4 +201,4 @@ case "$RC_MON" in
     *) xj_aviso "monitoreo.py termino con error $RC_MON (si cambiaste la clave de Admin: monitoreo.py --clave <clave>)" ;;
 esac
 
-xj_fin "ZBX-SRV01. Abre http://192.168.30.10/zabbix desde PC-ADMIN01 (usuario Admin, clave zabbix: cambiala; docs/03-zabbix.md)"
+xj_fin "ZBX-SRV01. Abre http://192.168.30.10/zabbix desde PC-ADMIN01 (usuario Admin, clave zabbix: cambiala)"

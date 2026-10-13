@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """monitoreo.py - configura el monitoreo de XelajuNetwork por la API de Zabbix.
 
-Hace por consola lo mismo que docs/03-zabbix.md describe para la interfaz web:
+Hace por consola lo mismo que se haria desde la interfaz web:
 
   1. Grupos de equipos:  XelajuNetwork/LAN  y  XelajuNetwork/Multi-WAN
   2. Autorregistro:      los agentes de la LAN, que se anuncian con HostMetadata
@@ -52,8 +52,8 @@ ITEMS_R1 = [
 ]
 
 # Multi-WAN del Estudiante 3. Nombre del equipo y claves son los que YA publica
-# su agente (nodes/E3-multiwan/scripts/zabbix_agent_multiwan.sh): no se inventan
-# aqui. La IP es la de E3 en el enlace E3-E5 de core/ADDRESSING.yaml.
+# su agente (E3 - Multi-WAN/scripts/zabbix_agent_multiwan.sh): no se inventan
+# aqui. La IP es la de E3 en el enlace E3-E5 de tablas/direccionamiento.csv.
 EQUIPO_WAN = "Router-MultiWAN-E3"
 # Nombre visible del equipo en la web. Los widgets de grafica eligen el equipo por
 # este nombre, no por el del agente: con el otro, las graficas salian vacias.

@@ -123,7 +123,7 @@
         <mxCell id="e14" edge="1" parent="1" source="routerlan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="vlan40">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="noteFlowB" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;fontStyle=2;strokeColor=#999999;dashed=1;rounded=0;spacingLeft=6;" value="&lt;b&gt;Flujo B (VPN):&lt;/b&gt; Internet -&gt; E5 -&gt; E4 -&gt; E5 -&gt; E1&lt;br&gt;El firewall ve el trafico 2 veces (cifrado / descifrado). Ver ADR-0001.&lt;br&gt;E5 -&gt; E1 transita por E2 (E2 con ip_forward). Sin enlace E4-E1 ni E5-E1." vertex="1">
+        <mxCell id="noteFlowB" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;fontStyle=2;strokeColor=#999999;dashed=1;rounded=0;spacingLeft=6;" value="&lt;b&gt;Flujo B (VPN):&lt;/b&gt; Internet -&gt; E5 -&gt; E4 -&gt; E5 -&gt; E1&lt;br&gt;El firewall ve el trafico 2 veces (cifrado / descifrado).&lt;br&gt;E5 -&gt; E1 transita por E2 (E2 con ip_forward). Sin enlace E4-E1 ni E5-E1." vertex="1">
           <mxGeometry height="100" width="270" x="830" y="680" as="geometry" />
         </mxCell>
       </root>
@@ -278,7 +278,7 @@
         <mxCell id="ph" parent="1" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;fontSize=11;" value="Firewall&lt;br&gt;(temporal, luego Est.5)&lt;br&gt;enlace 192.168.83.0/30" vertex="1">
           <mxGeometry height="70" width="230" x="400" y="200" as="geometry" />
         </mxCell>
-        <mxCell id="note" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontStyle=2;" value="Meta: WireGuard con VPN-ADMIN/VPN-USERS funcionando y servidor DMZ publicado via ngrok, sin depender de nadie del equipo. Luego se conecta a Firewall (Est.5) mediante un unico enlace (ver ADR-0001); sin enlace directo a Router LAN." vertex="1">
+        <mxCell id="note" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontStyle=2;" value="Meta: WireGuard con VPN-ADMIN/VPN-USERS funcionando y servidor DMZ publicado via ngrok, sin depender de nadie del equipo. Luego se conecta a Firewall (Est.5) mediante un unico enlace; sin enlace directo a Router LAN." vertex="1">
           <mxGeometry height="60" width="550" x="150" y="400" as="geometry" />
         </mxCell>
         <mxCell id="e1" edge="1" parent="1" source="pa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;" target="wg">

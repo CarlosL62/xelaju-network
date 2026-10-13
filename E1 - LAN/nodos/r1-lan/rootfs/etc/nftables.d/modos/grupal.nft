@@ -4,7 +4,7 @@
 # En este modo NO hay cadena de NAT: las IP de las VLAN llegan sin traducir a
 # Squid (que elige admins_blacklist o users_blacklist segun la red de origen)
 # y al Multi-WAN (que reparte la salida por IP). El unico NAT del grupo lo hace
-# el Multi-WAN (ADR-0002).
+# el Multi-WAN.
 table inet xelaju {
 
     # Los equipos del grupo pueden hacer ping a R1 por su enlace /30: Squid, que

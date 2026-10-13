@@ -10,12 +10,10 @@ Este script comprueba que todo lo demas dice lo mismo:
   4. switches           puertos.conf coincide con lo que hay al otro lado de cada cable
   5. nftables           redes y equipos de las ACL = direccionamiento real
   6. DHCP               dhcpd.conf, la interfaz de escucha y los archivos generados
-  7. varios             /etc/hosts, matriz de pruebas, URL de Zabbix, documentacion
-  8. core/              lo anterior coincide con core/ADDRESSING.yaml, la fuente de
-                        verdad del grupo (VLAN, enlace con E2, Zabbix, VPN, DMZ)
+  7. varios             /etc/hosts, matriz de pruebas, URL de Zabbix
 
 Uso:  python3 pruebas/consistencia.py        (codigo de salida 0 si todo coincide)
-Solo biblioteca estandar: el YAML de core/ se lee con expresiones regulares.
+Solo biblioteca estandar.
 """
 
 import ipaddress
@@ -296,7 +294,7 @@ comprobar(pares_res == set(registro.items()), "reservas-vlan20.conf contiene exa
 # ----------------------------------------------------------------------------
 # 7. Varios
 # ----------------------------------------------------------------------------
-print("7. /etc/hosts, matriz de pruebas, URL de Zabbix y documentacion")
+print("7. /etc/hosts, matriz de pruebas y URL de Zabbix")
 hosts = {}
 for l in lineas(REPO / "nodos/_comun/hosts.xelaju"):
     c = l.split()
@@ -324,114 +322,6 @@ for matriz in ("pruebas/matriz.conf", "grupal/matriz-grupal.conf"):
 patron = r'https://repo\.zabbix\.com/[^"\s]+\.deb'
 urls = {re.search(patron, texto(REPO / f)).group(0) for f in ("lab/base/post-base.sh", "nodos/_comun/comun.sh")}
 comprobar(len(urls) == 1, "misma URL del repositorio de Zabbix en post-base.sh y comun.sh", str(urls))
-
-diseno = REPO / "docs/01-diseno-red.md"
-if diseno.exists():
-    doc = texto(diseno)
-    faltan = sorted({i["dir"].split("/")[0] for i in ips if i["dir"] != "-" and i["dir"].split("/")[0] not in doc}
-                    | {n["mac"] for n in nics if n["mac"] not in doc})
-    comprobar(not faltan, "docs/01-diseno-red.md nombra todas las direcciones IP y MAC de la topologia", ", ".join(faltan))
-else:
-    print("  [ -- ] docs/01-diseno-red.md todavia no existe")
-
-equipos = texto(REPO / "grupal/EQUIPOS-LAN.md")
-faltan = sorted({i["dir"].split("/")[0] for i in ips if i["dir"] != "-" and i["dir"].split("/")[0] not in equipos}
-                | {l.split(",")[n] for l in lineas(R1 / "etc/xelaju/usuarios.csv")[1:] for n in (1, 2)
-                   if l.split(",")[n] not in equipos})
-comprobar(not faltan, "grupal/EQUIPOS-LAN.md nombra todas las direcciones IP de la topologia y las reservas DHCP", ", ".join(faltan))
-
-# ----------------------------------------------------------------------------
-# 8. core/ADDRESSING.yaml (fuente de verdad del grupo)
-# ----------------------------------------------------------------------------
-# Este componente vive en nodes/E1-lan/ del repositorio de coordinacion; los
-# datos compartidos estan dos carpetas mas arriba, en core/. Aqui no se decide
-# ningun valor: solo se comprueba que E1 usa los mismos. Si core/ cambia, este
-# bloque falla y dice que hay que actualizar en E1.
-print("8. Datos compartidos del grupo (core/ADDRESSING.yaml)")
-CORE = REPO.parent.parent / "core/ADDRESSING.yaml"
-if not CORE.exists():
-    print("  [ -- ] no se encuentra core/ADDRESSING.yaml (el componente se copio fuera del repositorio del grupo): se omite")
-else:
-    # Se quitan los comentarios para que un '#' no confunda a las expresiones
-    yaml = "\n".join(l.split(" #", 1)[0].rstrip() for l in texto(CORE).splitlines() if not l.lstrip().startswith("#"))
-
-    def uno(patron, que):
-        """Primer grupo de la primera coincidencia, o None (y un fallo) si el dato no esta."""
-        m = re.search(patron, yaml, re.S)
-        if not m:
-            fallo(f"core/: no se encontro {que}")
-            return None
-        return m.group(1)
-
-    # VLAN: identificador, red y puerta de enlace
-    vlans_core = {int(v): (red, gw) for v, red, gw in
-                  re.findall(r'vlan_id:\s*(\d+)\s*\n\s*subnet:\s*"([^"]+)"\s*\n\s*gateway:\s*"([^"]+)"', yaml)}
-    vlans_e1 = {int(i["if"].split(".")[1]): (red_de("r1-lan", i["if"]), dir_de("r1-lan", i["if"]))
-                for i in ips if i["vm"] == "r1-lan" and i["if"].startswith("trunk0.")}
-    comprobar(vlans_core == vlans_e1, f"VLAN {sorted(vlans_e1)}: mismas redes y puertas de enlace que core/",
-              f"core={vlans_core} E1={vlans_e1}")
-
-    # Enlace E1-E2 y ruta por defecto de E1
-    enlace = uno(r'id:\s*"link_e1_e2".*?subnet:\s*"([^"]+)"', "link_e1_e2")
-    e2_ip = uno(r'id:\s*"link_e1_e2".*?e2_ip:\s*"([^"]+)"', "link_e1_e2.e2_ip")
-    e1_ip = uno(r'id:\s*"link_e1_e2".*?e1_ip:\s*"([^"]+)"', "link_e1_e2.e1_ip")
-    salto = uno(r'routing_plan:.*?E1_lan:\s*\n\s*-\s*\{\s*destination:\s*"0\.0\.0\.0/0",\s*next_hop:\s*"([^"]+)"', "la ruta por defecto de E1")
-    up = ip_de("r1-lan", "up-squid")
-    comprobar(red_de("r1-lan", "up-squid") == enlace and dir_de("r1-lan", "up-squid") == e1_ip,
-              f"up-squid = {e1_ip} en {enlace} (link_e1_e2)", up["dir"])
-    comprobar(up["gw"] == e2_ip == salto, f"ruta por defecto de R1 via {salto} (E2)", f"gw={up['gw']} e2_ip={e2_ip}")
-
-    # Todos los enlaces /30 del grupo: son los origenes que R1 y ZBX aceptan para el monitoreo
-    enlaces_core = set(re.findall(r'id:\s*"link_\w+"\s*\n\s*description:[^\n]*\n\s*subnet:\s*"([^"]+)"', yaml))
-    comprobar(redes("REDES_TRANSITO") == enlaces_core and len(enlaces_core) == 4,
-              "REDES_TRANSITO = los 4 enlaces de inter_node_links", f"core={sorted(enlaces_core)}")
-
-    # Zabbix
-    zbx_core = uno(r'zabbix:\s*\n\s*server_ip:\s*"([^"]+)"', "zabbix.server_ip")
-    comprobar(zbx_core == dir_de("zbx-srv01"), f"servidor Zabbix en {zbx_core}", dir_de("zbx-srv01"))
-
-    # Redes VPN
-    vpn_admin = uno(r'name:\s*"vpn_admin".*?subnet:\s*"([^"]+)"', "vpn_admin")
-    vpn_users = uno(r'name:\s*"vpn_users".*?subnet:\s*"([^"]+)"', "vpn_users")
-    comprobar(defs.get("RED_VPN_ADMIN") == vpn_admin and defs.get("RED_VPN_USERS") == vpn_users
-              and redes("REDES_VPN") == {vpn_admin, vpn_users},
-              f"redes VPN = {vpn_admin} y {vpn_users}", f"{defs.get('RED_VPN_ADMIN')} {defs.get('RED_VPN_USERS')}")
-    comprobar(defs_zbx.get("RED_VPN_ADMIN") == vpn_admin, "el cortafuegos de ZBX usa la misma red VPN-ADMIN")
-
-    # DMZ: E1 no la nombra en sus reglas; solo la usan las pruebas grupales
-    dmz = uno(r'dmz_segment:.*?subnet:\s*"([^"]+)"', "dmz_segment.subnet")
-    web01 = uno(r'name:\s*"WEB01"\s*\n\s*ip_address:\s*"([^"]+)"', "la IP de WEB01")
-    matriz_g = texto(REPO / "grupal/matriz-grupal.conf")
-    ensayo = texto(REPO / "pruebas/simular-lan.sh")
-    comprobar(dmz is not None and web01 is not None and f"{web01}:" in matriz_g and f'DMZ="{dmz}"' in ensayo
-              and f"{web01}/" in ensayo,
-              f"las pruebas grupales usan la DMZ {dmz} y WEB01 {web01} de core/")
-    for nombre, ip_core in (("E3 hacia E5", uno(r'id:\s*"link_e3_e5".*?e3_ip:\s*"([^"]+)"', "link_e3_e5.e3_ip")),
-                            ("E4 hacia E5", uno(r'id:\s*"link_e4_e5".*?e4_ip:\s*"([^"]+)"', "link_e4_e5.e4_ip"))):
-        comprobar(ip_core is not None and f"{ip_core}/30" in ensayo, f"el ensayo grupal usa {ip_core} para {nombre}")
-
-    # isp-activo.sh: sondea el salto siguiente a E3 con origen en cada puerta de enlace de R1
-    monitor = texto(REPO / "grupal/isp-activo.sh")
-    e3_ip = uno(r'id:\s*"link_e3_e5".*?e3_ip:\s*"([^"]+)"', "link_e3_e5.e3_ip")
-    comprobar(e3_ip is not None and f'IP_E3="{e3_ip}"' in monitor, f"isp-activo.sh busca a E3 en {e3_ip}")
-    origenes = set(re.findall(r'^\s+"\w+\s+([\d.]+)\s+(?:tcp|udp)\s+\d+"', monitor, re.M))
-    comprobar(origenes == {gw for _, gw in vlans_e1.values()},
-              "isp-activo.sh sondea desde las puertas de enlace de las VLAN", str(sorted(origenes)))
-
-    # Sus dos clases de referencia dependen de las politicas publicadas por E3
-    politicas = REPO.parent / "E3-multiwan/config/policies.txt"
-    if not politicas.exists():
-        print("  [ -- ] no se encuentra policies.txt de E3: no se comprueban las referencias de isp-activo.sh")
-    else:
-        reglas = [re.match(r'([\d./]+),\s*\[([\d,\s]*)\],\s*(\w+),\s*(ISP\d)', l) for l in lineas(politicas)]
-        for isp in ("ISP1", "ISP2"):
-            origen, proto, puerto = re.search(rf'^REF_{isp}="([\d.]+) (\w+) (\d+)"', monitor, re.M).groups()
-            salidas = {m.group(4) for m in reglas
-                       if m and ipaddress.ip_address(origen) in ipaddress.ip_network(m.group(1), strict=False)
-                       and m.group(3).upper() in (proto.upper(), "ANY")
-                       and puerto in m.group(2).replace(" ", "").split(",")}
-            comprobar(salidas == {isp}, f"isp-activo.sh: E3 saca {origen} {proto}/{puerto} siempre por {isp} (referencia)",
-                      f"policies.txt de E3 dice {sorted(salidas) or 'que no hay politica: sale balanceado'}")
 
 print()
 if fallos:

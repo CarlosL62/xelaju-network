@@ -2,9 +2,8 @@
 # Un cambio de direccionamiento se hace AQUI y en ningun otro archivo de reglas.
 #
 # Las redes de este archivo son datos compartidos del grupo: sus valores salen
-# de core/ADDRESSING.yaml (raiz del repositorio de coordinacion). Si el grupo
-# cambia una direccion alli, se cambia aqui y en lab/topologia.conf, y
-# pruebas/consistencia.py comprueba que los tres dicen lo mismo.
+# de tablas/direccionamiento.csv (raiz del repositorio). Si el grupo cambia una
+# direccion alli, se cambia aqui y en lab/topologia.conf.
 
 # ---- Redes internas (una por VLAN) -------------------------------------------
 define RED_ADMIN   = 192.168.10.0/24
@@ -12,7 +11,7 @@ define RED_USERS   = 192.168.20.0/24
 define RED_SERVERS = 192.168.30.0/24
 define RED_MGMT    = 192.168.40.0/24
 # Las cuatro juntas. Se listan una por una, sin resumirlas en un prefijo mas
-# corto (ADR-0002): las redes de los ISP tambien suelen ser 192.168.x.x.
+# corto: las redes de los ISP tambien suelen ser 192.168.x.x.
 define REDES_LAN   = { $RED_ADMIN, $RED_USERS, $RED_SERVERS, $RED_MGMT }
 
 # ---- Puertas de enlace (direcciones del propio R1) ---------------------------
@@ -32,7 +31,7 @@ define IF_MGMT     = "trunk0.40"
 define IFS_LAN     = { "trunk0.10", "trunk0.20", "trunk0.30", "trunk0.40" }
 define IFS_SALIDA  = { "tmp-nat", "up-squid" }   # hacia el perimetro (individual / grupal)
 
-# ---- Redes de los companeros (core/ADDRESSING.yaml) ----------------------------
+# ---- Redes de los companeros (tablas/direccionamiento.csv) ---------------------
 define RED_ENLACE_SQUID = 192.168.84.0/30    # link_e1_e2: Squid .1 <-> R1 .2
 define RED_VPN_ADMIN    = 10.200.10.0/24     # clientes VPN administradores
 define RED_VPN_USERS    = 10.200.20.0/24     # clientes VPN usuarios

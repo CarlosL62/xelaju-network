@@ -21,7 +21,7 @@
 #
 # Como sabe cual puerta es ISP1 y cual ISP2
 #   Esas direcciones las reparten los ISP (la del celular cambia al
-#   reconectarlo) y son de E3: no estan en core/. Se aprenden en cada ciclo de
+#   reconectarlo) y son de E3: no estan en tablas/. Se aprenden en cada ciclo de
 #   dos clases de referencia cuya salida es fija en policies.txt de E3
 #   (REF_ISP1 y REF_ISP2, mas abajo; pruebas/consistencia.py avisa si E3 las
 #   cambia). Si las dos referencias salen por la misma puerta, uno de los ISP
@@ -55,7 +55,7 @@ export LC_ALL=C
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 # ---- Datos del grupo -----------------------------------------------------------
-IP_E3="192.168.81.1"        # core/ADDRESSING.yaml, link_e3_e5.e3_ip
+IP_E3="192.168.81.1"        # tablas/direccionamiento.csv, enlace E3-E5
 DESTINO_TCP="1.1.1.1"       # los DNS publicos del proyecto (xj_resolv). Las sondas
 DESTINO_UDP="8.8.8.8"       # caducan antes de llegar: solo marcan el camino
 

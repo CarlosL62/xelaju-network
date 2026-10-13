@@ -1,6 +1,6 @@
 #!/usr/sbin/nft -f
 # Reglas nftables: redireccion transparente HTTP -> Squid (3129)
-# Alineado con ADDRESSING.yaml (PR #4): no redirigir LAN->DMZ ni trafico VPN
+# Alineado con tablas/direccionamiento.csv: no redirigir LAN->DMZ ni trafico VPN
 # Ejecutar: nft -f /etc/nftables.d/squid-transparent.nft
 
 table ip squid_transparent
